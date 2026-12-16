@@ -1,0 +1,105 @@
+# Deployed by hand, not by CI - the role it creates is what GitHub Actions uses to deploy resources/site.yml.
+# aws cloudformation deploy --region eu-west-2 --stack-name joelvardy-github-deploy --template-file resources/github-deploy-role.yml --capabilities CAPABILITY_NAMED_IAM
+# Needs the account's GitHub OIDC provider, see resources/github-oidc.yml.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions OIDC deploy role for joelvardy.com
+
+Parameters:
+  Repository:
+    Type: String
+    Default: joelvardy/joelvardy.com
+  StackName:
+    Type: String
+    Default: joelvardy-v1-main
+  HostedZoneId:
+    Type: String
+    Default: Z1X9Q8I9N5GKJD
+  CertificateArn:
+    Type: String
+    Default: arn:aws:acm:us-east-1:527669730630:certificate/37af063d-56c1-4f98-bdbc-5e66921f6d49
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: joelvardy-github-deploy
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${Repository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: cloudformation:*
+                Resource:
+                  - !Sub arn:aws:cloudformation:eu-west-2:${AWS::AccountId}:stack/${StackName}/*
+                  - !Sub arn:aws:cloudformation:eu-west-2:${AWS::AccountId}:changeSet/awscli-cloudformation-package-deploy-*
+              - Effect: Allow
+                Action: cloudformation:ValidateTemplate
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:*
+                Resource:
+                  - !Sub arn:aws:s3:::${StackName}-*
+                  - !Sub arn:aws:s3:::${StackName}-*/*
+              - Effect: Allow
+                Action:
+                  - cloudfront:GetDistribution
+                  - cloudfront:GetDistributionConfig
+                  - cloudfront:UpdateDistribution
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:TagResource
+                Resource:
+                  - !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/E2AWSAKSMDOZN4
+                  - !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/E25CKFODM6TU8L
+              - Effect: Allow
+                Action:
+                  - cloudfront:CreateFunction
+                  - cloudfront:DescribeFunction
+                  - cloudfront:GetFunction
+                  - cloudfront:UpdateFunction
+                  - cloudfront:PublishFunction
+                  - cloudfront:DeleteFunction
+                Resource: !Sub arn:aws:cloudfront::${AWS::AccountId}:function/${StackName}-*
+              - Effect: Allow
+                Action:
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:GetOriginAccessControl
+                  - cloudfront:GetOriginAccessControlConfig
+                  - cloudfront:UpdateOriginAccessControl
+                  - cloudfront:DeleteOriginAccessControl
+                  - cloudfront:GetCachePolicy
+                  - cloudfront:GetOriginRequestPolicy
+                  - cloudfront:GetResponseHeadersPolicy
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - route53:GetHostedZone
+                  - route53:ListResourceRecordSets
+                  - route53:ChangeResourceRecordSets
+                Resource: !Sub arn:aws:route53:::hostedzone/${HostedZoneId}
+              - Effect: Allow
+                Action:
+                  - route53:GetChange
+                  - route53:ListHostedZones
+                  - route53:ListHostedZonesByName
+                Resource: '*'
+              - Effect: Allow
+                Action: acm:DescribeCertificate
+                Resource: !Ref CertificateArn
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn

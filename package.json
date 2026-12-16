@@ -4,13 +4,10 @@
   "version": "1.0.0",
   "author": "Joel Vardy",
   "scripts": {
-    "deploy": "./node_modules/serverless/bin/serverless.js deploy --verbose",
+    "deploy": "aws cloudformation deploy --region eu-west-2 --stack-name joelvardy-v1-main --template-file resources/site.yml --no-fail-on-empty-changeset",
     "format": "prettier --write ."
   },
   "devDependencies": {
     "prettier": "^3.6.2"
-  },
-  "dependencies": {
-    "serverless": "^2.52.1"
   }
 }

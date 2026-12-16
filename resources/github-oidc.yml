@@ -1,0 +1,15 @@
+# AWS allows one GitHub OIDC provider per account, so it has its own stack and every site's deploy role shares it.
+# The provider already existed, so it was imported into the github-oidc stack. Update it with:
+# aws cloudformation deploy --region eu-west-2 --stack-name github-oidc --template-file resources/github-oidc.yml
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions OIDC provider, shared by the deploy roles in this account
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
