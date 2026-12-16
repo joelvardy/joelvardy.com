@@ -96,6 +96,10 @@ video {
 }
 
 @media screen and (min-width: 800px) {
+  img.percent-33-desktop {
+    max-width: 33%;
+  }
+
   img.percent-50-desktop {
     max-width: 50%;
   }
@@ -259,83 +263,6 @@ body:not(.about) header h1 {
   text-align: center;
   text-shadow: white 0px 1px 0px;
   width: 90%;
-}
-
-.carousel-container {
-  position: relative;
-}
-
-.carousel-container .carousel {
-  position: relative;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #222;
-}
-
-.carousel-container .carousel-slide {
-  display: none;
-  text-align: center;
-}
-
-.carousel-container .carousel-slide.active {
-  display: block;
-  animation: fadein 0.5s;
-}
-
-.carousel-container .carousel-slide img {
-  width: 100%;
-  object-fit: cover;
-  border-bottom: 1px solid #444;
-  margin: 0;
-}
-
-.carousel-container .carousel-caption {
-  font-size: 0.9em;
-  background: rgba(0, 0, 0, 0.5);
-  color: #fff;
-  padding: 0.15em;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 0 0 12px 12px;
-}
-
-.carousel-container .carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(40, 40, 40, 0.7);
-  color: #fff;
-  border: none;
-  font-size: 1.5em;
-  padding: 0.2em 0.5em;
-  cursor: pointer;
-  border-radius: 50%;
-  z-index: 2;
-  transition: background 0.2s;
-}
-
-.carousel-container .carousel-btn:hover {
-  background: #cc6d00;
-}
-
-.carousel-container .carousel-btn.prev {
-  left: 10px;
-}
-
-.carousel-container .carousel-btn.next {
-  right: 10px;
-}
-
-@keyframes fadein {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 /* ABOUT */
